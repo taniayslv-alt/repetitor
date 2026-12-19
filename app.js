@@ -13,6 +13,19 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
     });
   }
+  // Рисунки для слов, у которых нет подходящего эмодзи. В заданиях пишем "svg:стол".
+  var ICONS = {
+    "стол": '<svg viewBox="0 0 100 100"><rect x="8" y="30" width="84" height="12" rx="3" fill="#b9793f"/><rect x="16" y="42" width="8" height="46" fill="#8a5a2b"/><rect x="76" y="42" width="8" height="46" fill="#8a5a2b"/></svg>',
+    "шкаф": '<svg viewBox="0 0 100 100"><rect x="20" y="6" width="60" height="88" rx="4" fill="#b9793f"/><rect x="25" y="11" width="23" height="78" fill="#d69a5d"/><rect x="52" y="11" width="23" height="78" fill="#d69a5d"/><circle cx="44" cy="50" r="2.5" fill="#6b3f17"/><circle cx="56" cy="50" r="2.5" fill="#6b3f17"/></svg>',
+    "полка": '<svg viewBox="0 0 100 100"><rect x="14" y="30" width="10" height="30" fill="#e0524d"/><rect x="26" y="22" width="10" height="38" fill="#3fa7ff"/><rect x="38" y="34" width="10" height="26" fill="#46c37b"/><rect x="50" y="26" width="10" height="34" fill="#f0b429"/><rect x="62" y="30" width="10" height="30" fill="#9b6bd6"/><rect x="6" y="60" width="88" height="8" rx="2" fill="#b9793f"/><rect x="14" y="68" width="6" height="12" fill="#8a5a2b"/><rect x="80" y="68" width="6" height="12" fill="#8a5a2b"/></svg>',
+    "подушка": '<svg viewBox="0 0 100 100"><rect x="10" y="24" width="80" height="52" rx="20" fill="#7fb8ff"/><circle cx="24" cy="38" r="2.5" fill="#fff"/><circle cx="76" cy="38" r="2.5" fill="#fff"/><circle cx="24" cy="62" r="2.5" fill="#fff"/><circle cx="76" cy="62" r="2.5" fill="#fff"/></svg>',
+    "ковёр": '<svg viewBox="0 0 100 100"><rect x="6" y="28" width="88" height="44" fill="#c0504d"/><rect x="13" y="35" width="74" height="30" fill="none" stroke="#f3d27a" stroke-width="3"/><path d="M6 72v8M16 72v8M26 72v8M36 72v8M46 72v8M56 72v8M66 72v8M76 72v8M86 72v8M94 72v8" stroke="#e8cf8a" stroke-width="2"/><path d="M6 28v-8M16 28v-8M26 28v-8M36 28v-8M46 28v-8M56 28v-8M66 28v-8M76 28v-8M86 28v-8M94 28v-8" stroke="#e8cf8a" stroke-width="2"/></svg>',
+    "холодильник": '<svg viewBox="0 0 100 100"><rect x="26" y="6" width="48" height="88" rx="5" fill="#dfe8f2" stroke="#98a9bd" stroke-width="3"/><line x1="26" y1="38" x2="74" y2="38" stroke="#98a9bd" stroke-width="3"/><rect x="31" y="16" width="4" height="14" rx="2" fill="#7b8aa0"/><rect x="31" y="48" width="4" height="24" rx="2" fill="#7b8aa0"/></svg>'
+  };
+  // Экранирует текст и подставляет рисунки вместо "svg:слово"
+  function ic(s) {
+    return esc(s).replace(/svg:([а-яё]+)/g, function (m, n) { return '<span class="ic">' + (ICONS[n] || "") + '</span>'; });
+  }
   function norm(s) { return String(s).trim().toLowerCase().replace(/ё/g, "е").replace(/\s+/g, ""); }
   function shuffle(a) {
     a = a.slice();
@@ -189,10 +202,13 @@
     var tp = loadProgress()[topic.id] || {};
     var s = topicStars(topic);
     var h = topbar("Темы") + '<h1>' + topic.icon + ' ' + esc(topic.title) + '</h1><p class="sub">' + esc(topic.subtitle || "") + ' <span class="stars">' + starStr(s.stars) + '</span></p>';
+    var num = 0;
     topic.tasks.forEach(function (t, i) {
       var d = tp[t.id];
-      h += '<button class="task-row' + (d ? " done" : "") + '" data-i="' + i + '"><span class="num">' + (d ? "✓" : i + 1) + '</span><span class="tt">' + esc(t.title) +
-        '</span><span class="stars">' + (d ? starStr(taskStars(d.mistakes)) : "") + '</span></button>';
+      var info = t.type === "info";
+      if (!info) num++;
+      h += '<button class="task-row' + (d ? " done" : "") + '" data-i="' + i + '"><span class="num">' + (d ? "✓" : info ? "📖" : num) + '</span><span class="tt">' + esc(t.title) +
+        '</span><span class="stars">' + (d && !info ? starStr(taskStars(d.mistakes)) : "") + '</span></button>';
     });
     app.innerHTML = h;
     wireTop(screenTopics);
@@ -208,27 +224,69 @@
       var baskets = task.baskets.map(function (b) { return b.label; });
       var idToLabel = {}; task.baskets.forEach(function (b) { idToLabel[b.id] = b.label; });
       shuffle(task.items).forEach(function (it) {
-        qs.push({ kind: "choice", prompt: it.emoji + " " + it.word, promptClass: "text", say: it.word, options: baskets, answer: idToLabel[it.basket], basket: true, hint: task.hint });
+        qs.push({ kind: "choice", prompt: (it.emoji ? it.emoji + " " : "") + it.word, promptClass: "text", say: it.noSay ? null : it.word, options: baskets, answer: idToLabel[it.basket], basket: true, hint: task.hint });
       });
     } else if (task.type === "build-word") {
-      task.items.forEach(function (it) { qs.push({ kind: "build", prompt: it.emoji, promptClass: "emoji", say: it.answer, answer: it.answer, hint: task.hint }); });
+      // sub — подпись под картинкой, например «Я …»
+      task.items.forEach(function (it) { qs.push({ kind: "build", prompt: it.emoji, sub: it.sub, promptClass: "emoji", say: it.noSay ? null : it.answer, answer: it.answer, hint: task.hint }); });
     } else if (task.type === "type") {
-      task.items.forEach(function (it) { qs.push({ kind: "type", prompt: it.emoji, promptClass: "emoji", say: it.answer, answer: it.answer, hint: task.hint, autoSay: true }); });
+      task.items.forEach(function (it) { qs.push({ kind: "type", prompt: it.emoji, sub: it.sub, promptClass: "emoji", say: it.noSay ? null : it.answer, answer: it.answer, hint: task.hint, autoSay: !it.noSay }); });
     } else if (task.type === "fill-letter") {
       task.items.forEach(function (it) { qs.push({ kind: "choice", prompt: it.word, promptClass: "text", say: it.full, options: it.options, answer: it.answer, shuffle: true, hint: task.hint, autoSay: true }); });
     } else if (task.type === "listen-pick") {
       task.items.forEach(function (it) { qs.push({ kind: "choice", prompt: "🔊", promptClass: "emoji", say: it.say, options: it.options, answer: it.answer, shuffle: true, big: true, hint: task.hint, autoSay: true, listen: true }); });
     } else { // pick
       task.items.forEach(function (it) {
-        qs.push({ kind: "choice", prompt: it.prompt, promptClass: isEmoji(it.prompt) && it.prompt.length < 5 ? "emoji" : (task.promptClass || "text"), say: it.say, options: it.options, answer: it.answer, shuffle: true, hint: it.hint || task.hint });
+        qs.push({ kind: "choice", prompt: it.prompt, sub: it.sub, promptClass: (isEmoji(it.prompt) && it.prompt.length < 9) || /^svg:[а-яё]+$/.test(it.prompt) ? "emoji" : (task.promptClass || "text"), say: it.say, options: it.options, answer: it.answer, shuffle: !it.fixed, hint: it.hint || task.hint });
       });
     }
     return qs;
   }
 
   /* ---------- прохождение задания ---------- */
+  // Страницы с объяснением: task.type === "info", task.pages = [{ title, lines, examples:[{e,w,l}] }]
+  function runInfo(topic, ti) {
+    var task = topic.tasks[ti], pages = task.pages, p = 0;
+    var CHIP = { "ОН": "m", "ОНА": "f", "ОНО": "n", "ОДИН": "m", "МНОГО": "f" };
+    function render() {
+      var pg = pages[p];
+      var h = topbar("К заданиям") +
+        '<div class="progress"><i style="width:' + Math.round((p + 1) / pages.length * 100) + '%"></i></div>' +
+        '<div class="qbox info"><h2>' + ic(pg.title) + '</h2>';
+      pg.lines.forEach(function (l) { h += '<p class="info-line">' + ic(l) + '</p>'; });
+      if (pg.examples) {
+        h += '<div class="exrow">';
+        pg.examples.forEach(function (x) {
+          h += '<div class="ex"><div class="ex-e">' + ic(x.e) + '</div><div class="ex-w">' + ic(x.w) + '</div>' +
+            (x.l ? '<div class="chip chip-' + (CHIP[x.l] || "m") + '">' + esc(x.l) + '</div>' : "") + '</div>';
+        });
+        h += '</div>';
+      }
+      h += '<div class="actions"><button class="say" id="say-info" title="Послушать">🔊</button>' +
+        (p > 0 ? '<button class="btn" id="prev">← Назад</button>' : "") +
+        '<button class="btn primary" id="nextp">' + (p + 1 < pages.length ? "Дальше →" : "Готово ✓") + '</button></div>' +
+        '<p class="sub" style="margin:14px 0 0">Страница ' + (p + 1) + ' из ' + pages.length + '</p></div>';
+      app.innerHTML = h;
+      wireTop(function () { if (window.speechSynthesis) speechSynthesis.cancel(); screenTasks(topic); });
+      document.getElementById("say-info").onclick = function () {
+        var t = pg.title + ". " + pg.lines.join(" ");
+        if (pg.examples) t += " " + pg.examples.map(function (x) { return x.w + (x.l ? " — " + x.l.toLowerCase() : ""); }).join(". ");
+        speak(t.replace(/svg:[а-яё]+/g, ""));
+      };
+      var pv = document.getElementById("prev"); if (pv) pv.onclick = function () { p--; render(); };
+      document.getElementById("nextp").onclick = function () {
+        if (window.speechSynthesis) speechSynthesis.cancel();
+        if (p + 1 < pages.length) { p++; render(); return; }
+        saveTask(topic.id, task.id, 0);
+        if (ti + 1 < topic.tasks.length) runTask(topic, ti + 1); else screenTasks(topic);
+      };
+    }
+    render();
+  }
+
   function runTask(topic, ti) {
     var task = topic.tasks[ti];
+    if (task.type === "info") return runInfo(topic, ti);
     var qs = buildQuestions(task);
     var st = { i: 0, mistakes: 0, wrong: 0 };
 
@@ -242,13 +300,14 @@
         '<div class="qbox">';
       if (q.listen) h += '<button class="say" id="say-q" style="width:110px;height:110px;font-size:56px;margin-bottom:20px">🔊</button>';
       else {
-        h += '<div class="prompt ' + (q.promptClass || "") + '">' + esc(q.prompt) + '</div>';
+        h += '<div class="prompt ' + (q.promptClass || "") + '">' + ic(q.prompt) + '</div>';
+        if (q.sub) h += '<div class="prompt text" style="margin-top:-8px">' + esc(q.sub) + '</div>';
         if (q.say) h += '<div><button class="say" id="say-q" title="Послушать">🔊</button></div><br>';
       }
       if (q.kind === "choice") {
         h += '<div class="options">';
         var opts = q.shuffle ? shuffle(q.options) : q.options;
-        opts.forEach(function (o) { h += '<button class="opt' + (q.big ? " big" : "") + (q.basket ? " basket" : "") + '" data-v="' + esc(o) + '">' + esc(o) + '</button>'; });
+        opts.forEach(function (o) { h += '<button class="opt' + (q.big ? " big" : "") + (q.basket ? " basket" : "") + '" data-v="' + esc(o) + '">' + ic(o) + '</button>'; });
         h += '</div>';
       } else if (q.kind === "build") {
         h += '<div class="slots" id="slots"></div><div class="options" id="pool"></div><div class="actions"><button class="btn small" id="erase">⌫ Стереть</button></div>';
