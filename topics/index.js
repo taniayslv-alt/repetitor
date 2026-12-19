@@ -8,5 +8,6 @@ window.TOPIC_FILES = [
   "03-glagoly-mn.js",
   "04-dom.js",
   "05-rod.js",
-  "06-chislo.js"
+  "06-chislo.js",
+  "07-vremena-goda.js"
 ];

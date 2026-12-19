@@ -71,6 +71,22 @@ button { font: inherit; cursor: pointer; border: 0; }
 .opt:active { transform: translateY(3px); box-shadow: none; }
 .opt:hover { background: #e7ecff; }
 .basket { font-size: 30px; min-width: 190px; }
+/* Соединить, фраза, кроссворд */
+.match { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
+.mcol { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.opt.mL { font-size: 52px; padding: 8px 24px; min-width: 120px; }
+.opt.mR { font-size: 28px; min-width: 200px; }
+.opt.sel { background: #ffe68a; box-shadow: 0 4px 0 #e0b93a; }
+.opt.done { background: #bff0cf; box-shadow: 0 4px 0 #8fcfa6; opacity: .7; }
+.sentence { font-size: 40px; font-weight: 700; min-height: 64px; border-bottom: 5px solid #b9bfe0; display: inline-block; min-width: 260px; padding: 0 12px 4px; margin: 8px 0 22px; }
+.cwrow { display: flex; gap: 5px; justify-content: center; align-items: center; margin: 6px 0; }
+.cwclue { width: 74px; font-size: 48px; text-align: center; flex: none; }
+.cwgap { width: 46px; height: 50px; flex: none; }
+.cw { width: 46px; height: 50px; flex: none; text-align: center; font: inherit; font-size: 28px; font-weight: 700; text-transform: uppercase; border: 3px solid #b9bfe0; border-radius: 10px; padding: 0; background: #fff; }
+.cw:focus { outline: none; border-color: #3fa7ff; }
+.cw.key { background: #ffe68a; }
+.cw.bad { border-color: #e0524d; background: #ffe3e1; }
+
 /* Страницы с объяснением */
 .qbox.info { text-align: left; }
 .qbox.info h2 { font-size: 32px; margin: 0 0 12px; }

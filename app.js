@@ -161,7 +161,7 @@
   /* ---------- экраны ---------- */
   function topbar(backLabel, backFn) {
     var h = '<div class="topbar">';
-    h += backFn ? '<button class="btn small" id="back">← ' + esc(backLabel) + '</button>' : '<span></span>';
+    h += backLabel ? '<button class="btn small" id="back">← ' + esc(backLabel) + '</button>' : '<span></span>';
     if (profile) h += '<button class="btn small who" id="switch"><span class="avatar-sm" style="background:' + profile.color + '">' + esc(profile.name) + '</span> Сменить</button>';
     return h + '</div>';
   }
@@ -235,6 +235,15 @@
       task.items.forEach(function (it) { qs.push({ kind: "choice", prompt: it.word, promptClass: "text", say: it.full, options: it.options, answer: it.answer, shuffle: true, hint: task.hint, autoSay: true }); });
     } else if (task.type === "listen-pick") {
       task.items.forEach(function (it) { qs.push({ kind: "choice", prompt: "🔊", promptClass: "emoji", say: it.say, options: it.options, answer: it.answer, shuffle: true, big: true, hint: task.hint, autoSay: true, listen: true }); });
+    } else if (task.type === "match") {
+      // items: [{ pairs: [{ e: "🍎", w: "яблоко" }, ...] }] — один раунд на каждый item
+      task.items.forEach(function (it) { qs.push({ kind: "match", pairs: it.pairs, hint: task.hint }); });
+    } else if (task.type === "crossword") {
+      // items: [{ key: "зима", rows: [{ e: "🥶", w: "мороз" }, ...] }] — в каждой строке слово с i-й буквой ключевого слова
+      task.items.forEach(function (it) { qs.push({ kind: "crossword", key: it.key, rows: it.rows, hint: task.hint }); });
+    } else if (task.type === "order") {
+      // items: [{ emoji: "❄️", answer: "снег идёт" }] — составить фразу из слов
+      task.items.forEach(function (it) { qs.push({ kind: "order", prompt: it.emoji, promptClass: "emoji", say: it.answer, answer: it.answer, hint: task.hint }); });
     } else { // pick
       task.items.forEach(function (it) {
         qs.push({ kind: "choice", prompt: it.prompt, sub: it.sub, promptClass: (isEmoji(it.prompt) && it.prompt.length < 9) || /^svg:[а-яё]+$/.test(it.prompt) ? "emoji" : (task.promptClass || "text"), say: it.say, options: it.options, answer: it.answer, shuffle: !it.fixed, hint: it.hint || task.hint });
@@ -299,7 +308,7 @@
         '<div class="instr"><button class="say" id="say-instr" title="Послушать задание">🔊</button><span>' + esc(task.instruction) + '</span></div>' +
         '<div class="qbox">';
       if (q.listen) h += '<button class="say" id="say-q" style="width:110px;height:110px;font-size:56px;margin-bottom:20px">🔊</button>';
-      else {
+      else if (q.kind !== "match" && q.kind !== "crossword") {
         h += '<div class="prompt ' + (q.promptClass || "") + '">' + ic(q.prompt) + '</div>';
         if (q.sub) h += '<div class="prompt text" style="margin-top:-8px">' + esc(q.sub) + '</div>';
         if (q.say) h += '<div><button class="say" id="say-q" title="Послушать">🔊</button></div><br>';
@@ -313,6 +322,12 @@
         h += '<div class="slots" id="slots"></div><div class="options" id="pool"></div><div class="actions"><button class="btn small" id="erase">⌫ Стереть</button></div>';
       } else if (q.kind === "type") {
         h += '<input class="typein" id="typein" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn primary" id="check">Проверить</button></div>';
+      } else if (q.kind === "match") {
+        h += '<div class="match" id="match"></div>';
+      } else if (q.kind === "order") {
+        h += '<div class="sentence" id="oslots"></div><div class="options" id="opool"></div><div class="actions"><button class="btn small" id="oerase">⌫ Стереть</button></div>';
+      } else if (q.kind === "crossword") {
+        h += '<div id="cross"></div><div class="actions"><button class="btn primary" id="cwcheck">Проверить</button></div>';
       }
       h += '<div id="hint"></div></div>';
       app.innerHTML = h;
@@ -328,6 +343,12 @@
         });
       } else if (q.kind === "build") {
         initBuild(q);
+      } else if (q.kind === "match") {
+        initMatch(q);
+      } else if (q.kind === "order") {
+        initOrder(q);
+      } else if (q.kind === "crossword") {
+        initCross(q);
       } else if (q.kind === "type") {
         var inp = document.getElementById("typein");
         inp.focus();
@@ -364,6 +385,103 @@
       draw();
     }
 
+    // Соединить картинки со словами: нажми картинку, потом слово
+    function initMatch(q) {
+      var pairs = q.pairs, selL = null, selR = null, done = 0;
+      var idx = pairs.map(function (_, i) { return i; });
+      var L = shuffle(idx), R = shuffle(idx);
+      var tries = 0; while (R.join() === L.join() && pairs.length > 1 && tries++ < 10) R = shuffle(idx);
+      var box = document.getElementById("match");
+      box.innerHTML =
+        '<div class="mcol">' + L.map(function (i) { return '<button class="opt mL" data-i="' + i + '">' + ic(pairs[i].e) + '</button>'; }).join("") + '</div>' +
+        '<div class="mcol">' + R.map(function (i) { return '<button class="opt mR" data-i="' + i + '">' + esc(pairs[i].w) + '</button>'; }).join("") + '</div>';
+      function clearSel() { Array.prototype.forEach.call(box.querySelectorAll(".sel"), function (b) { b.classList.remove("sel"); }); selL = selR = null; }
+      function check() {
+        if (selL === null || selR === null) return;
+        if (selL === selR) {
+          Array.prototype.forEach.call(box.querySelectorAll('[data-i="' + selL + '"]'), function (b) { b.classList.remove("sel"); b.classList.add("done"); b.disabled = true; });
+          selL = selR = null; done++;
+          if (done === pairs.length) answer(true);
+        } else {
+          st.onWrong = clearSel; answer(false);
+        }
+      }
+      Array.prototype.forEach.call(box.querySelectorAll(".opt"), function (b) {
+        b.onclick = function () {
+          var left = b.classList.contains("mL");
+          Array.prototype.forEach.call(box.querySelectorAll(left ? ".mL.sel" : ".mR.sel"), function (x) { x.classList.remove("sel"); });
+          b.classList.add("sel");
+          if (left) selL = +b.getAttribute("data-i"); else selR = +b.getAttribute("data-i");
+          check();
+        };
+      });
+    }
+
+    // Составить фразу из слов
+    function initOrder(q) {
+      var tokens = q.answer.split(" ");
+      var order = shuffle(tokens);
+      var tries = 0; while (order.join(" ") === q.answer && tokens.length > 1 && tries++ < 10) order = shuffle(tokens);
+      var typed = [], used = [];
+      var slots = document.getElementById("oslots"), pool = document.getElementById("opool");
+      function draw() {
+        slots.textContent = typed.length ? typed.join(" ") : "…";
+        pool.innerHTML = order.map(function (w, i) {
+          return '<button class="opt" data-i="' + i + '"' + (used.indexOf(i) >= 0 ? ' style="visibility:hidden"' : "") + '>' + esc(w) + '</button>';
+        }).join("");
+        Array.prototype.forEach.call(pool.querySelectorAll(".opt"), function (b) {
+          b.onclick = function () {
+            var i = +b.getAttribute("data-i");
+            typed.push(order[i]); used.push(i); draw();
+            if (typed.length === tokens.length) {
+              var ok = typed.join(" ") === q.answer;
+              if (!ok) { typed = []; used = []; }
+              setTimeout(function () { answer(ok); if (!ok) draw(); }, 200);
+            }
+          };
+        });
+      }
+      document.getElementById("oerase").onclick = function () { typed.pop(); used.pop(); draw(); };
+      draw();
+    }
+
+    // Кроссворд с картинками: в жёлтых клетках получается ключевое слово
+    function initCross(q) {
+      var key = q.key.toLowerCase();
+      var rows = q.rows.map(function (r, i) { return { e: r.e, w: r.w.toLowerCase(), at: r.w.toLowerCase().indexOf(key.charAt(i)) }; });
+      var maxAt = 0, maxAfter = 0;
+      rows.forEach(function (r) { maxAt = Math.max(maxAt, r.at); maxAfter = Math.max(maxAfter, r.w.length - r.at); });
+      var cols = maxAt + maxAfter;
+      var html = "";
+      rows.forEach(function (r, ri) {
+        html += '<div class="cwrow"><div class="cwclue">' + ic(r.e) + '</div>';
+        for (var c = 0; c < cols; c++) {
+          var j = c - (maxAt - r.at);
+          if (j < 0 || j >= r.w.length) html += '<div class="cwgap"></div>';
+          else html += '<input class="cw' + (j === r.at ? " key" : "") + '" maxlength="1" data-r="' + ri + '" data-j="' + j + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+        }
+        html += '</div>';
+      });
+      var box = document.getElementById("cross");
+      box.innerHTML = html;
+      var inputs = Array.prototype.slice.call(box.querySelectorAll("input"));
+      function at(r, j) { return box.querySelector('input[data-r="' + r + '"][data-j="' + j + '"]'); }
+      inputs.forEach(function (inp) {
+        var r = +inp.getAttribute("data-r"), j = +inp.getAttribute("data-j");
+        inp.oninput = function () { inp.classList.remove("bad"); if (inp.value) { var nx = at(r, j + 1); if (nx) nx.focus(); } };
+        inp.onkeydown = function (e) { if (e.key === "Backspace" && !inp.value) { var pv = at(r, j - 1); if (pv) pv.focus(); } };
+      });
+      if (inputs[0]) inputs[0].focus();
+      document.getElementById("cwcheck").onclick = function () {
+        var wrong = 0;
+        inputs.forEach(function (inp) {
+          var r = +inp.getAttribute("data-r"), j = +inp.getAttribute("data-j");
+          if (norm(inp.value) !== norm(rows[r].w.charAt(j))) { wrong++; inp.classList.add("bad"); inp.value = ""; }
+        });
+        if (wrong === 0) answer(true); else answer(false);
+      };
+    }
+
     function answer(ok) {
       var q = qs[st.i];
       if (ok) {
@@ -380,6 +498,7 @@
             if (hn) hn.innerHTML = '<div class="hint">💡 ' + esc(q.hint) + '</div>';
           }
           var ti = document.getElementById("typein"); if (ti) ti.focus();
+          if (st.onWrong) { var f = st.onWrong; st.onWrong = null; f(); }
         });
       }
     }
