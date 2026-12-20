@@ -269,6 +269,26 @@
     return qs;
   }
 
+  /* ---------- экранная русская клавиатура ---------- */
+  // Для всех заданий, где ребёнок печатает сам. box — пустой div, onKey(буква), onBack(), space — нужна ли кнопка «пробел».
+  function virtualKeyboard(box, onKey, onBack, space) {
+    if (!box) return;
+    var rows = ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбюё"];
+    var h = '<div class="vk">';
+    rows.forEach(function (r, i) {
+      h += '<div class="vkrow">';
+      r.split("").forEach(function (c) { h += '<button type="button" class="vkey" data-k="' + c + '">' + c.toUpperCase() + '</button>'; });
+      if (i === 2) h += '<button type="button" class="vkey wide" data-back="1">⌫</button>';
+      h += '</div>';
+    });
+    if (space) h += '<div class="vkrow"><button type="button" class="vkey space" data-k=" ">пробел</button></div>';
+    box.innerHTML = h + '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll(".vkey"), function (b) {
+      b.onmousedown = function (e) { e.preventDefault(); };
+      b.onclick = function () { if (b.hasAttribute("data-back")) onBack(); else onKey(b.getAttribute("data-k")); };
+    });
+  }
+
   /* ---------- прохождение задания ---------- */
   // Страницы с объяснением: task.type === "info", task.pages = [{ title, lines, examples:[{e,w,l}] }]
   function runInfo(topic, ti) {
@@ -338,13 +358,13 @@
       } else if (q.kind === "build") {
         h += '<div class="slots" id="slots"></div><div class="options" id="pool"></div><div class="actions"><button class="btn small" id="erase">⌫ Стереть</button></div>';
       } else if (q.kind === "type") {
-        h += '<input class="typein" id="typein" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn primary" id="check">Проверить</button></div>';
+        h += '<input class="typein" id="typein" inputmode="none" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="actions"><button class="btn primary" id="check">Проверить</button></div><div id="vk"></div>';
       } else if (q.kind === "match") {
         h += '<div class="match" id="match"></div>';
       } else if (q.kind === "order") {
         h += '<div class="sentence" id="oslots"></div><div class="options" id="opool"></div><div class="actions"><button class="btn small" id="oerase">⌫ Стереть</button></div>';
       } else if (q.kind === "crossword") {
-        h += '<div id="cross"></div><div class="actions"><button class="btn primary" id="cwcheck">Проверить</button></div>';
+        h += '<div id="cross"></div><div class="actions"><button class="btn primary" id="cwcheck">Проверить</button></div><div id="vk"></div>';
       }
       h += '<div id="hint"></div></div>';
       app.innerHTML = h;
@@ -369,6 +389,7 @@
       } else if (q.kind === "type") {
         var inp = document.getElementById("typein");
         inp.focus();
+        virtualKeyboard(document.getElementById("vk"), function (ch) { inp.value += ch; inp.focus(); }, function () { inp.value = inp.value.slice(0, -1); inp.focus(); }, true);
         var go = function () { if (inp.value.trim()) { var ok = norm(inp.value) === norm(q.answer); if (!ok) inp.value = ""; answer(ok); } };
         document.getElementById("check").onclick = go;
         inp.onkeydown = function (e) { if (e.key === "Enter") go(); };
@@ -489,6 +510,17 @@
         inp.onkeydown = function (e) { if (e.key === "Backspace" && !inp.value) { var pv = at(r, j - 1); if (pv) pv.focus(); } };
       });
       if (inputs[0]) inputs[0].focus();
+      var activeCell = inputs[0] || null;
+      inputs.forEach(function (inp) { inp.setAttribute("inputmode", "none"); inp.onfocus = inp.onclick = function () { activeCell = inp; }; });
+      virtualKeyboard(document.getElementById("vk"), function (ch) {
+        var c = activeCell || inputs[0]; if (!c) return;
+        c.value = ch; c.classList.remove("bad");
+        var nx = at(+c.getAttribute("data-r"), +c.getAttribute("data-j") + 1); if (nx) { activeCell = nx; nx.focus(); } else c.focus();
+      }, function () {
+        var c = activeCell || inputs[0]; if (!c) return;
+        if (c.value) { c.value = ""; c.focus(); }
+        else { var pv = at(+c.getAttribute("data-r"), +c.getAttribute("data-j") - 1); if (pv) { pv.value = ""; activeCell = pv; pv.focus(); } }
+      }, false);
       document.getElementById("cwcheck").onclick = function () {
         var wrong = 0;
         inputs.forEach(function (inp) {

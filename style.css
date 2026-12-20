@@ -71,6 +71,14 @@ button { font: inherit; cursor: pointer; border: 0; }
 .opt:active { transform: translateY(3px); box-shadow: none; }
 .opt:hover { background: #e7ecff; }
 .basket { font-size: 30px; min-width: 190px; }
+/* Экранная клавиатура */
+.vk { margin: 18px auto 0; max-width: 640px; user-select: none; }
+.vkrow { display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; }
+.vkey { flex: 1 1 0; min-width: 0; max-width: 52px; height: 48px; font: inherit; font-size: 22px; font-weight: 700; border: 0; border-radius: 10px; background: #eef1ff; box-shadow: 0 3px 0 #c9d0f0; cursor: pointer; padding: 0; }
+.vkey:active { transform: translateY(2px); box-shadow: none; background: #dfe5ff; }
+.vkey.wide { max-width: 80px; flex: 1.5 1 0; }
+.vkey.space { max-width: 320px; flex: 1 1 0; font-size: 18px; }
+
 /* Соединить, фраза, кроссворд */
 .match { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
 .mcol { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
