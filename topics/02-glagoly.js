@@ -35,8 +35,8 @@ window.TOPICS.push({
       id: "g1", type: "listen-pick", title: "Я: послушай и найди",
       instruction: "Нажми на динамик и послушай. Что делаю я? Выбери картинку.",
       items: [
-        { say: "я сижу", options: ["🪑", "🧍", "😴", "🥤"], answer: "🪑" },
-        { say: "я смотрю", options: ["👀", "📖", "🎧", "🪑"], answer: "👀" },
+        { say: "я сижу", options: ["svg:стул", "svg:стоять", "😴", "🥤"], answer: "svg:стул" },
+        { say: "я смотрю", options: ["👀", "📖", "🎧", "svg:стул"], answer: "👀" },
         { say: "я читаю", options: ["📖", "✍️", "🎨", "👀"], answer: "📖" },
         { say: "я пишу", options: ["✍️", "📖", "⚽", "🗣️"], answer: "✍️" },
         { say: "я играю", options: ["⚽", "🏃", "🎨", "🤔"], answer: "⚽" }
@@ -46,8 +46,8 @@ window.TOPICS.push({
       id: "g2", type: "pick", title: "Я: что я делаю?",
       instruction: "Посмотри на картинку. Выбери слово.",
       items: [
-        { prompt: "🪑", sub: "Я …", options: ["сижу", "стою", "сплю"], answer: "сижу" },
-        { prompt: "🧍", sub: "Я …", options: ["стою", "сижу", "смотрю"], answer: "стою" },
+        { prompt: "svg:стул", sub: "Я …", options: ["сижу", "стою", "сплю"], answer: "сижу" },
+        { prompt: "svg:стоять", sub: "Я …", options: ["стою", "сижу", "смотрю"], answer: "стою" },
         { prompt: "🏠", sub: "Я …", options: ["живу", "пью", "читаю"], answer: "живу" },
         { prompt: "🎨", sub: "Я …", options: ["рисую", "играю", "пишу"], answer: "рисую" },
         { prompt: "🥤", sub: "Я …", options: ["пью", "делаю", "думаю"], answer: "пью" },
@@ -58,8 +58,8 @@ window.TOPICS.push({
       id: "g3", type: "build-word", title: "Я: собери слово",
       instruction: "Нажимай на буквы по порядку и собери слово.",
       items: [
-        { emoji: "🪑", sub: "Я …", answer: "сижу" },
-        { emoji: "🧍", sub: "Я …", answer: "стою" },
+        { emoji: "svg:стул", sub: "Я …", answer: "сижу" },
+        { emoji: "svg:стоять", sub: "Я …", answer: "стою" },
         { emoji: "👀", sub: "Я …", answer: "смотрю" },
         { emoji: "✍️", sub: "Я …", answer: "пишу" },
         { emoji: "⚽", sub: "Я …", answer: "играю" }
@@ -71,10 +71,10 @@ window.TOPICS.push({
       id: "g4", type: "listen-pick", title: "Ты: послушай и найди",
       instruction: "Нажми на динамик и послушай. Что делаешь ты? Выбери картинку.",
       items: [
-        { say: "ты стоишь", options: ["🧍", "🪑", "😴", "🏃"], answer: "🧍" },
+        { say: "ты стоишь", options: ["svg:стоять", "svg:стул", "😴", "🏃"], answer: "svg:стоять" },
         { say: "ты говоришь", options: ["🗣️", "🎧", "👀", "🤔"], answer: "🗣️" },
         { say: "ты слушаешь", options: ["🎧", "🗣️", "📖", "🎨"], answer: "🎧" },
-        { say: "ты бегаешь", options: ["🏃", "🚶", "🧍", "🪑"], answer: "🏃" },
+        { say: "ты бегаешь", options: ["🏃", "🚶", "svg:стоять", "svg:стул"], answer: "🏃" },
         { say: "ты думаешь", options: ["🤔", "😴", "✍️", "❤️"], answer: "🤔" }
       ]
     },
@@ -107,10 +107,10 @@ window.TOPICS.push({
       id: "g7", type: "listen-pick", title: "Он и она: послушай и найди",
       instruction: "Нажми на динамик и послушай. Что делает он или она? Выбери картинку.",
       items: [
-        { say: "он спит", options: ["😴", "🪑", "🧍", "🏃"], answer: "😴" },
+        { say: "он спит", options: ["😴", "svg:стул", "svg:стоять", "🏃"], answer: "😴" },
         { say: "она рисует", options: ["🎨", "✍️", "📖", "⚽"], answer: "🎨" },
         { say: "он работает", options: ["💼", "🏠", "🎧", "🤔"], answer: "💼" },
-        { say: "она гуляет", options: ["🚶", "🏃", "🧍", "😴"], answer: "🚶" },
+        { say: "она гуляет", options: ["🚶", "🏃", "svg:стоять", "😴"], answer: "🚶" },
         { say: "он пьёт", options: ["🥤", "🗣️", "📖", "❤️"], answer: "🥤" }
       ]
     },
@@ -118,8 +118,8 @@ window.TOPICS.push({
       id: "g8", type: "build-word", title: "Он и она: собери слово",
       instruction: "Нажимай на буквы по порядку и собери слово.",
       items: [
-        { emoji: "🪑", sub: "Он …", answer: "сидит" },
-        { emoji: "🧍", sub: "Она …", answer: "стоит" },
+        { emoji: "svg:стул", sub: "Он …", answer: "сидит" },
+        { emoji: "svg:стоять", sub: "Она …", answer: "стоит" },
         { emoji: "👀", sub: "Он …", answer: "смотрит" },
         { emoji: "📖", sub: "Она …", answer: "читает" },
         { emoji: "✍️", sub: "Он …", answer: "пишет" }
@@ -166,8 +166,8 @@ window.TOPICS.push({
         { id: "он", label: "ОН / ОНА" }
       ],
       items: [
-        { word: "сижу", emoji: "🪑", basket: "я" },
-        { word: "стоишь", emoji: "🧍", basket: "ты" },
+        { word: "сижу", emoji: "svg:стул", basket: "я" },
+        { word: "стоишь", emoji: "svg:стоять", basket: "ты" },
         { word: "смотрит", emoji: "👀", basket: "он" },
         { word: "читаю", emoji: "📖", basket: "я" },
         { word: "пишешь", emoji: "✍️", basket: "ты" },

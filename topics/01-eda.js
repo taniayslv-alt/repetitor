@@ -13,8 +13,8 @@ window.TOPICS.push({
         { say: "яблоко", options: ["🍎", "🍌", "🥕", "🧀"], answer: "🍎" },
         { say: "хлеб", options: ["🥛", "🍞", "🐟", "🍋"], answer: "🍞" },
         { say: "рыба", options: ["🐟", "🥚", "🍐", "🥒"], answer: "🐟" },
-        { say: "молоко", options: ["🧃", "🍵", "🥛", "💧"], answer: "🥛" },
-        { say: "морковь", options: ["🍅", "🥕", "🥬", "🍌"], answer: "🥕" }
+        { say: "молоко", options: ["🍹", "🍵", "🥛", "💧"], answer: "🥛" },
+        { say: "морковь", options: ["🍅", "🥕", "🥦", "🍌"], answer: "🥕" }
       ]
     },
     {
@@ -94,7 +94,7 @@ window.TOPICS.push({
       ],
       items: [
         { word: "суп", emoji: "🍲", basket: "едят" },
-        { word: "сок", emoji: "🧃", basket: "пьют" },
+        { word: "сок", emoji: "🍹", basket: "пьют" },
         { word: "хлеб", emoji: "🍞", basket: "едят" },
         { word: "чай", emoji: "🍵", basket: "пьют" },
         { word: "каша", emoji: "🥣", basket: "едят" },
@@ -118,7 +118,7 @@ window.TOPICS.push({
         { word: "груша", emoji: "🍐", basket: "фрукты" },
         { word: "морковь", emoji: "🥕", basket: "овощи" },
         { word: "лимон", emoji: "🍋", basket: "фрукты" },
-        { word: "капуста", emoji: "🥬", basket: "овощи" }
+        { word: "капуста", emoji: "🥦", basket: "овощи" }
       ]
     },
     {

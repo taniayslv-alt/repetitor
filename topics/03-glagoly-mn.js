@@ -35,8 +35,8 @@ window.TOPICS.push({
       id: "m1", type: "listen-pick", title: "Мы: послушай и найди",
       instruction: "Нажми на динамик и послушай. Что делаем мы? Выбери картинку.",
       items: [
-        { say: "мы сидим", options: ["🪑", "🧍", "😴", "🥤"], answer: "🪑" },
-        { say: "мы смотрим", options: ["👀", "📖", "🎧", "🪑"], answer: "👀" },
+        { say: "мы сидим", options: ["svg:стул", "svg:стоять", "😴", "🥤"], answer: "svg:стул" },
+        { say: "мы смотрим", options: ["👀", "📖", "🎧", "svg:стул"], answer: "👀" },
         { say: "мы читаем", options: ["📖", "✍️", "🎨", "👀"], answer: "📖" },
         { say: "мы пишем", options: ["✍️", "📖", "⚽", "🗣️"], answer: "✍️" },
         { say: "мы играем", options: ["⚽", "🏃", "🎨", "🤔"], answer: "⚽" }
@@ -46,8 +46,8 @@ window.TOPICS.push({
       id: "m2", type: "pick", title: "Мы: что мы делаем?",
       instruction: "Посмотри на картинку. Выбери слово.",
       items: [
-        { prompt: "🪑", sub: "Мы …", options: ["сидим", "стоим", "спим"], answer: "сидим" },
-        { prompt: "🧍", sub: "Мы …", options: ["стоим", "сидим", "смотрим"], answer: "стоим" },
+        { prompt: "svg:стул", sub: "Мы …", options: ["сидим", "стоим", "спим"], answer: "сидим" },
+        { prompt: "svg:стоять", sub: "Мы …", options: ["стоим", "сидим", "смотрим"], answer: "стоим" },
         { prompt: "🏠", sub: "Мы …", options: ["живём", "пьём", "читаем"], answer: "живём" },
         { prompt: "🎨", sub: "Мы …", options: ["рисуем", "играем", "пишем"], answer: "рисуем" },
         { prompt: "🥤", sub: "Мы …", options: ["пьём", "делаем", "думаем"], answer: "пьём" },
@@ -58,8 +58,8 @@ window.TOPICS.push({
       id: "m3", type: "build-word", title: "Мы: собери слово",
       instruction: "Нажимай на буквы по порядку и собери слово.",
       items: [
-        { emoji: "🪑", sub: "Мы …", answer: "сидим" },
-        { emoji: "🧍", sub: "Мы …", answer: "стоим" },
+        { emoji: "svg:стул", sub: "Мы …", answer: "сидим" },
+        { emoji: "svg:стоять", sub: "Мы …", answer: "стоим" },
         { emoji: "👀", sub: "Мы …", answer: "смотрим" },
         { emoji: "✍️", sub: "Мы …", answer: "пишем" },
         { emoji: "⚽", sub: "Мы …", answer: "играем" }
@@ -84,10 +84,10 @@ window.TOPICS.push({
       id: "m5", type: "listen-pick", title: "Вы: послушай и найди",
       instruction: "Нажми на динамик и послушай. Что делаете вы? Выбери картинку.",
       items: [
-        { say: "вы стоите", options: ["🧍", "🪑", "😴", "🏃"], answer: "🧍" },
+        { say: "вы стоите", options: ["svg:стоять", "svg:стул", "😴", "🏃"], answer: "svg:стоять" },
         { say: "вы говорите", options: ["🗣️", "🎧", "👀", "🤔"], answer: "🗣️" },
         { say: "вы слушаете", options: ["🎧", "🗣️", "📖", "🎨"], answer: "🎧" },
-        { say: "вы бегаете", options: ["🏃", "🚶", "🧍", "🪑"], answer: "🏃" },
+        { say: "вы бегаете", options: ["🏃", "🚶", "svg:стоять", "svg:стул"], answer: "🏃" },
         { say: "вы думаете", options: ["🤔", "😴", "✍️", "❤️"], answer: "🤔" }
       ]
     },
@@ -133,10 +133,10 @@ window.TOPICS.push({
       id: "m9", type: "listen-pick", title: "Они: послушай и найди",
       instruction: "Нажми на динамик и послушай. Что делают они? Выбери картинку.",
       items: [
-        { say: "они спят", options: ["😴", "🪑", "🧍", "🏃"], answer: "😴" },
+        { say: "они спят", options: ["😴", "svg:стул", "svg:стоять", "🏃"], answer: "😴" },
         { say: "они рисуют", options: ["🎨", "✍️", "📖", "⚽"], answer: "🎨" },
         { say: "они работают", options: ["💼", "🏠", "🎧", "🤔"], answer: "💼" },
-        { say: "они гуляют", options: ["🚶", "🏃", "🧍", "😴"], answer: "🚶" },
+        { say: "они гуляют", options: ["🚶", "🏃", "svg:стоять", "😴"], answer: "🚶" },
         { say: "они пьют", options: ["🥤", "🗣️", "📖", "❤️"], answer: "🥤" }
       ]
     },
@@ -144,8 +144,8 @@ window.TOPICS.push({
       id: "m10", type: "pick", title: "Они: что они делают?",
       instruction: "Посмотри на картинку. Выбери слово.",
       items: [
-        { prompt: "🪑", sub: "Они …", options: ["сидят", "стоят", "спят"], answer: "сидят" },
-        { prompt: "🧍", sub: "Они …", options: ["стоят", "сидят", "смотрят"], answer: "стоят" },
+        { prompt: "svg:стул", sub: "Они …", options: ["сидят", "стоят", "спят"], answer: "сидят" },
+        { prompt: "svg:стоять", sub: "Они …", options: ["стоят", "сидят", "смотрят"], answer: "стоят" },
         { prompt: "🏠", sub: "Они …", options: ["живут", "пьют", "читают"], answer: "живут" },
         { prompt: "🎨", sub: "Они …", options: ["рисуют", "играют", "пишут"], answer: "рисуют" },
         { prompt: "⚽", sub: "Они …", options: ["играют", "бегают", "думают"], answer: "играют" },
@@ -156,8 +156,8 @@ window.TOPICS.push({
       id: "m11", type: "build-word", title: "Они: собери слово",
       instruction: "Нажимай на буквы по порядку и собери слово.",
       items: [
-        { emoji: "🪑", sub: "Они …", answer: "сидят" },
-        { emoji: "🧍", sub: "Они …", answer: "стоят" },
+        { emoji: "svg:стул", sub: "Они …", answer: "сидят" },
+        { emoji: "svg:стоять", sub: "Они …", answer: "стоят" },
         { emoji: "👀", sub: "Они …", answer: "смотрят" },
         { emoji: "📖", sub: "Они …", answer: "читают" },
         { emoji: "✍️", sub: "Они …", answer: "пишут" }
@@ -204,8 +204,8 @@ window.TOPICS.push({
         { id: "они", label: "ОНИ" }
       ],
       items: [
-        { word: "сидим", emoji: "🪑", basket: "мы" },
-        { word: "стоите", emoji: "🧍", basket: "вы" },
+        { word: "сидим", emoji: "svg:стул", basket: "мы" },
+        { word: "стоите", emoji: "svg:стоять", basket: "вы" },
         { word: "смотрят", emoji: "👀", basket: "они" },
         { word: "читаем", emoji: "📖", basket: "мы" },
         { word: "пишете", emoji: "✍️", basket: "вы" },
@@ -238,10 +238,10 @@ window.TOPICS.push({
         { id: "много", label: "👥 МНОГО" }
       ],
       items: [
-        { word: "сижу", emoji: "🪑", basket: "один" },
-        { word: "сидим", emoji: "🪑", basket: "много" },
-        { word: "стоишь", emoji: "🧍", basket: "один" },
-        { word: "стоите", emoji: "🧍", basket: "много" },
+        { word: "сижу", emoji: "svg:стул", basket: "один" },
+        { word: "сидим", emoji: "svg:стул", basket: "много" },
+        { word: "стоишь", emoji: "svg:стоять", basket: "один" },
+        { word: "стоите", emoji: "svg:стоять", basket: "много" },
         { word: "смотрит", emoji: "👀", basket: "один" },
         { word: "смотрят", emoji: "👀", basket: "много" },
         { word: "читаю", emoji: "📖", basket: "один" },
