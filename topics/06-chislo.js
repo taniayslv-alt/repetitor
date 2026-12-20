@@ -51,13 +51,13 @@
   var tasks = [], n = 0;
   function add(t) { t.id = "n" + (n++); tasks.push(t); }
 
-  var B_OM = [{ id: "один", label: "☝️ ОДИН" }, { id: "много", label: "👥 МНОГО" }];
+  var B_OM = [{ id: "один", label: "☝️ ЕДИНСТВЕННОЕ" }, { id: "много", label: "👥 МНОЖЕСТВЕННОЕ" }];
   var B_END = [{ id: "ы", label: "-Ы" }, { id: "и", label: "-И" }, { id: "а", label: "-А" }, { id: "я", label: "-Я" }];
 
-  // Картинка: один предмет или много. Выбери слово.
+  // Картинка: один предмет (ед. число) или несколько одинаковых (мн. число). Выбери слово.
   function countT(objs, hint) {
     add({
-      type: "pick", title: T("Один или много? Выбери слово"), instruction: "Посмотри на картинку. Выбери слово.", hint: hint || H_PL, promptClass: "emoji",
+      type: "pick", title: T("Что на картинке? Выбери слово"), instruction: "Посмотри на картинку. Выбери слово. Один предмет — единственное число. Несколько предметов — множественное число.", hint: hint || H_PL, promptClass: "emoji",
       items: objs.map(function (o, k) {
         var b = bad(o);
         return k % 2 === 0 ? { prompt: o.e, options: [o.w, o.pl, b[0]], answer: o.w } : { prompt: multi(o.e), options: [o.w, o.pl, b[0]], answer: o.pl };
@@ -67,7 +67,7 @@
   // Послушай слово: одна картинка или три
   function listenT(objs) {
     add({
-      type: "listen-pick", title: T("Послушай: один или много"), instruction: "Нажми на динамик и послушай слово. Выбери картинку: один предмет или много.",
+      type: "listen-pick", title: T("Послушай: одно или несколько"), instruction: "Нажми на динамик и послушай слово. Выбери картинку: один предмет или несколько таких же предметов.",
       items: objs.map(function (o, k) {
         var o2 = objs[(k + 1) % objs.length], single = k % 2 === 0;
         return { say: single ? o.w : o.pl, options: [o.e, multi(o.e), o2.e, multi(o2.e)], answer: single ? o.e : multi(o.e) };
@@ -90,42 +90,42 @@
   }
   function buildT(objs) {
     add({
-      type: "build-word", title: T("Собери слово: много"), instruction: "На картинке много предметов. Собери слово во множественном числе.",
+      type: "build-word", title: T("Собери слово: несколько предметов"), instruction: "На картинке несколько одинаковых предметов. Собери слово во множественном числе.",
       items: objs.map(function (o) { return { emoji: multi(o.e), sub: "Это …", answer: o.pl, noSay: true }; })
     });
   }
   function typeT(objs) {
     add({
-      type: "type", title: T("Напиши слово: много"), instruction: "На картинке много предметов. Напиши слово во множественном числе.", hint: H_PL,
+      type: "type", title: T("Напиши слово: несколько предметов"), instruction: "На картинке несколько одинаковых предметов. Напиши слово во множественном числе.", hint: H_PL,
       items: objs.map(function (o) { return { emoji: multi(o.e), sub: "Это …", answer: o.pl, noSay: true }; })
     });
   }
   function sortOM(objs) {
     add({
-      type: "sort", title: T("Один или много? Сортируем"), instruction: "Одно слово или много? Выбери: ОДИН или МНОГО.", hint: "Слово во множественном числе: столы, книги, окна, дома.",
+      type: "sort", title: T("Какое число? Сортируем"), instruction: "Прочитай слово. Какое это число? Выбери: единственное или множественное.", hint: "Слово во множественном числе: столы, книги, окна, дома.",
       baskets: B_OM,
       items: objs.map(function (o, k) { return k % 2 === 0 ? { word: o.w, emoji: o.e, basket: "один" } : { word: o.pl, emoji: o.e + o.e + o.e, basket: "много" }; })
     });
   }
   function textOM(objs) {
     add({
-      type: "pick", title: T("Число слова"), instruction: "Прочитай слово. Один предмет или много?", hint: "Слово во множественном числе: столы, книги, окна, дома.", promptClass: "text",
+      type: "pick", title: T("Число слова"), instruction: "Прочитай слово. Какое это число: единственное или множественное?", hint: "Слово во множественном числе: столы, книги, окна, дома.", promptClass: "text",
       items: objs.map(function (o, k) {
         var pl = k % 2 === 1;
-        return { prompt: pl ? o.pl : o.w, say: pl ? o.pl : o.w, options: ["ОДИН", "МНОГО"], answer: pl ? "МНОГО" : "ОДИН", fixed: true };
+        return { prompt: pl ? o.pl : o.w, say: pl ? o.pl : o.w, options: ["ЕДИНСТВЕННОЕ", "МНОЖЕСТВЕННОЕ"], answer: pl ? "МНОЖЕСТВЕННОЕ" : "ЕДИНСТВЕННОЕ", fixed: true };
       })
     });
   }
   function thisT(objs) {
     add({
-      type: "pick", title: T("Это … (много)"), instruction: "На картинке много предметов. Выбери слово.", hint: H_PL, promptClass: "emoji",
+      type: "pick", title: T("Это … (несколько предметов)"), instruction: "На картинке несколько одинаковых предметов. Выбери слово.", hint: H_PL, promptClass: "emoji",
       items: objs.map(function (o) { var b = bad(o); return { prompt: multi(o.e), sub: "Это …", options: [o.pl, o.w, b[0]], answer: o.pl }; })
     });
   }
   // Лишнее слово: три слова одного числа, одно — другого
   function oddT(list, start, count) {
     add({
-      type: "pick", title: T("Найди лишнее слово"), instruction: "Три слова одного числа, а одно — другого. Найди лишнее слово.", hint: "Одно число — слова про один предмет. Другое число — про много.", promptClass: "text",
+      type: "pick", title: T("Найди лишнее слово"), instruction: "Три слова одного числа, а одно — другого. Найди лишнее слово.", hint: "Одно число — слова про один предмет. Другое число — про несколько предметов.", promptClass: "text",
       items: (function () {
         var r = [];
         for (var j = 0; j < count; j++) {
@@ -150,7 +150,7 @@
   }
   function onlyPlT() {
     add({
-      type: "pick", title: T("Слова только во множественном числе"), instruction: "Посмотри на картинку. Выбери слово. Это слово бывает только во множественном числе.", hint: "Очки, часы, ножницы, шорты, джинсы — всегда много.",
+      type: "pick", title: T("Слова только во множественном числе"), instruction: "Посмотри на картинку. Выбери слово. Это слово бывает только во множественном числе.", hint: "Очки, часы, ножницы, шорты, джинсы — слова только во множественном числе.",
       items: ONLYPL.map(function (o) { return { prompt: o[0], say: o[1], options: [o[1], o[2][0], o[2][1]], answer: o[1] }; })
     });
   }
@@ -163,8 +163,8 @@
     pages: [
       {
         title: "Что такое число?",
-        lines: ["Если предмет один, слово стоит в единственном числе: яблоко, книга.", "Если предметов много, слово стоит во множественном числе: яблоки, книги."],
-        examples: [{ e: "🍎", w: "яблоко", l: "ОДИН" }, { e: "🍎 🍎 🍎", w: "яблоки", l: "МНОГО" }, { e: "📚", w: "книга", l: "ОДИН" }, { e: "📚 📚 📚", w: "книги", l: "МНОГО" }]
+        lines: ["Если предмет один, слово стоит в единственном числе: яблоко, книга.", "Если предметов несколько, слово стоит во множественном числе: яблоки, книги."],
+        examples: [{ e: "🍎", w: "яблоко", l: "ЕДИНСТВЕННОЕ" }, { e: "🍎 🍎 🍎", w: "яблоки", l: "МНОЖЕСТВЕННОЕ" }, { e: "📚", w: "книга", l: "ЕДИНСТВЕННОЕ" }, { e: "📚 📚 📚", w: "книги", l: "МНОЖЕСТВЕННОЕ" }]
       },
       {
         title: "ОН: добавляем -Ы или -И",
@@ -257,7 +257,7 @@
   window.TOPICS.push({
     id: "chislo",
     title: "Число",
-    subtitle: "Один · много",
+    subtitle: "Единственное и множественное",
     icon: "🔢",
     tasks: tasks
   });

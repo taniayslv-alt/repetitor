@@ -256,7 +256,7 @@
   // Страницы с объяснением: task.type === "info", task.pages = [{ title, lines, examples:[{e,w,l}] }]
   function runInfo(topic, ti) {
     var task = topic.tasks[ti], pages = task.pages, p = 0;
-    var CHIP = { "ОН": "m", "ОНА": "f", "ОНО": "n", "ОДИН": "m", "МНОГО": "f" };
+    var CHIP = { "ОН": "m", "ОНА": "f", "ОНО": "n", "ОДИН": "m", "МНОГО": "f", "ЕДИНСТВЕННОЕ": "m", "МНОЖЕСТВЕННОЕ": "f" };
     function render() {
       var pg = pages[p];
       var h = topbar("К заданиям") +

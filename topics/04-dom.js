@@ -8,7 +8,7 @@
 //   7    собери слово из букв
 //   8    диктант
 //   9    угадай слово по описанию
-//   10   один — много
+//   10   множественное число (три картинки → слово)
 //
 // Слова без подходящего эмодзи рисуются картинкой: "svg:стол" (см. ICONS в app.js).
 (function () {
@@ -216,16 +216,16 @@
       items: g.riddles.map(function (r) { return { prompt: r[0], options: r[1], answer: r[2] }; })
     });
 
-    // 10. Один — много
+    // 10. Множественное число
     tasks.push({
-      id: id(), type: "pick", title: g.name + ": один — много",
-      instruction: "Один — это одно слово. А если их много? Выбери правильное слово.",
+      id: id(), type: "pick", title: g.name + ": единственное и множественное число",
+      instruction: "Один предмет — единственное число. Несколько предметов — множественное число. Посмотри на картинку и выбери слово.",
       hint: "После букв г, к, х, ж, ш, ч, щ пишем И, а не Ы.",
-      promptClass: "text",
+      promptClass: "emoji",
       items: g.plural.map(function (p) {
-        var gender = null;
-        g.words.forEach(function (w) { if (w[0] === p[0]) gender = w[2]; });
-        return { prompt: ONE[gender] + " " + p[0] + " → много …", say: p[0], options: [p[1], p[2], p[3]], answer: p[1] };
+        var em = "";
+        g.words.forEach(function (w) { if (w[0] === p[0]) em = w[1]; });
+        return { prompt: em + " " + em + " " + em, sub: "Это …", options: [p[1], p[2], p[3]], answer: p[1] };
       })
     });
   });
